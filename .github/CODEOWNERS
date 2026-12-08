@@ -1,2 +1,4 @@
 # Every change needs the owner's review, including agent PRs.
 * @measlesbagel
+# Weekly nixpkgs lock updates auto-merge once required CI checks pass.
+/flake.lock
