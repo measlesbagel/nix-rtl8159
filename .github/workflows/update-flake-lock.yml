@@ -2,8 +2,8 @@ name: update-flake-lock
 
 on:
   schedule:
-    # Monday, off the hour (GitHub delays or drops :00 runs).
-    - cron: "17 9 * * 1"
+    # Sunday, off the hour (ahead of downstream Monday flake updates; GitHub delays or drops :00 runs).
+    - cron: "17 9 * * 0"
   workflow_dispatch:
 
 permissions: {}
