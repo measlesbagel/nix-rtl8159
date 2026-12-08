@@ -30,7 +30,8 @@ jobs:
           private-key: ${{ secrets.FLAKE_UPDATE_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
-      - uses: DeterminateSystems/update-flake-lock@da03c0f078bc4b2c37ee4f7e072d34bf8f188bb3 # v29
+      - id: update
+        uses: DeterminateSystems/update-flake-lock@da03c0f078bc4b2c37ee4f7e072d34bf8f188bb3 # v29
         with:
           # An app token, because a PR opened with GITHUB_TOKEN does not trigger CI.
           # Only this action needs it: its create-pull-request step sets its own
@@ -46,3 +47,12 @@ jobs:
             ```
             {{ env.GIT_COMMIT_MESSAGE }}
             ```
+      - name: Enable auto-merge
+        if: >-
+          steps.update.outputs.pull-request-number != '' &&
+          (steps.update.outputs.pull-request-operation == 'created' ||
+           steps.update.outputs.pull-request-operation == 'updated')
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_NUMBER: ${{ steps.update.outputs.pull-request-number }}
+        run: gh pr merge --repo "$GITHUB_REPOSITORY" --auto --squash "$PR_NUMBER"
